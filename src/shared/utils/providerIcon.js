@@ -51,6 +51,7 @@ const PNG_PROVIDERS = new Set([
   "mmf",
   "nous",
   "agnes",
+  "agentastic",
   "atria",
   "bai",
   "bedrock",
@@ -73,6 +74,8 @@ const PNG_PROVIDERS = new Set([
   "synthetic",
   "tinyfish",
   "v1m",
+  "workbuddy",
+  "workbuddy-cn",
   "xquik",
 ]);
 

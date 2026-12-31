@@ -19,6 +19,28 @@ exports[`GOLDEN buildHeaders (default executor providers) > a6api → headers (a
 }
 `;
 
+exports[`GOLDEN buildHeaders (default executor providers) > agentastic → headers (apiKey / oauth) 1`] = `
+{
+  "apiKey": {
+    "Accept": "text/event-stream",
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "x-agentastic-protocol-version": "3",
+  },
+  "nonStream": {
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "x-agentastic-protocol-version": "3",
+  },
+  "oauth": {
+    "Accept": "text/event-stream",
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "x-agentastic-protocol-version": "3",
+  },
+}
+`;
+
 exports[`GOLDEN buildHeaders (default executor providers) > agentrouter → headers (apiKey / oauth) 1`] = `
 {
   "apiKey": {
@@ -2273,6 +2295,104 @@ exports[`GOLDEN buildHeaders (default executor providers) > wandb → headers (a
 }
 `;
 
+exports[`GOLDEN buildHeaders (default executor providers) > workbuddy → headers (apiKey / oauth) 1`] = `
+{
+  "apiKey": {
+    "Accept": "text/event-stream",
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "User-Agent": "WorkBuddy/5.5.6",
+    "X-Agent-Intent": "craft",
+    "X-Agent-Purpose": "conversation",
+    "X-Agent-Type": "main",
+    "X-Domain": "www.workbuddy.ai",
+    "X-IDE-Name": "WorkBuddy",
+    "X-IDE-Type": "WorkBuddy",
+    "X-IDE-Version": "<VER>",
+    "X-Product": "SaaS",
+    "X-Requested-With": "XMLHttpRequest",
+  },
+  "nonStream": {
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "User-Agent": "WorkBuddy/5.5.6",
+    "X-Agent-Intent": "craft",
+    "X-Agent-Purpose": "conversation",
+    "X-Agent-Type": "main",
+    "X-Domain": "www.workbuddy.ai",
+    "X-IDE-Name": "WorkBuddy",
+    "X-IDE-Type": "WorkBuddy",
+    "X-IDE-Version": "<VER>",
+    "X-Product": "SaaS",
+    "X-Requested-With": "XMLHttpRequest",
+  },
+  "oauth": {
+    "Accept": "text/event-stream",
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "User-Agent": "WorkBuddy/5.5.6",
+    "X-Agent-Intent": "craft",
+    "X-Agent-Purpose": "conversation",
+    "X-Agent-Type": "main",
+    "X-Domain": "www.workbuddy.ai",
+    "X-IDE-Name": "WorkBuddy",
+    "X-IDE-Type": "WorkBuddy",
+    "X-IDE-Version": "<VER>",
+    "X-Product": "SaaS",
+    "X-Requested-With": "XMLHttpRequest",
+  },
+}
+`;
+
+exports[`GOLDEN buildHeaders (default executor providers) > workbuddy-cn → headers (apiKey / oauth) 1`] = `
+{
+  "apiKey": {
+    "Accept": "text/event-stream",
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "User-Agent": "WorkBuddy/5.9.3",
+    "X-Agent-Intent": "craft",
+    "X-Agent-Purpose": "conversation",
+    "X-Agent-Type": "main",
+    "X-Domain": "www.workbuddy.cn",
+    "X-IDE-Name": "WorkBuddy",
+    "X-IDE-Type": "WorkBuddy",
+    "X-IDE-Version": "<VER>",
+    "X-Product": "SaaS",
+    "X-Requested-With": "XMLHttpRequest",
+  },
+  "nonStream": {
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "User-Agent": "WorkBuddy/5.9.3",
+    "X-Agent-Intent": "craft",
+    "X-Agent-Purpose": "conversation",
+    "X-Agent-Type": "main",
+    "X-Domain": "www.workbuddy.cn",
+    "X-IDE-Name": "WorkBuddy",
+    "X-IDE-Type": "WorkBuddy",
+    "X-IDE-Version": "<VER>",
+    "X-Product": "SaaS",
+    "X-Requested-With": "XMLHttpRequest",
+  },
+  "oauth": {
+    "Accept": "text/event-stream",
+    "Authorization": "Bearer <TOK>",
+    "Content-Type": "application/json",
+    "User-Agent": "WorkBuddy/5.9.3",
+    "X-Agent-Intent": "craft",
+    "X-Agent-Purpose": "conversation",
+    "X-Agent-Type": "main",
+    "X-Domain": "www.workbuddy.cn",
+    "X-IDE-Name": "WorkBuddy",
+    "X-IDE-Type": "WorkBuddy",
+    "X-IDE-Version": "<VER>",
+    "X-Product": "SaaS",
+    "X-Requested-With": "XMLHttpRequest",
+  },
+}
+`;
+
 exports[`GOLDEN buildHeaders (default executor providers) > xai → headers (apiKey / oauth) 1`] = `
 {
   "apiKey": {
@@ -2381,6 +2501,13 @@ exports[`GOLDEN buildUrl (default executor providers) > a6api → url (stream + 
 {
   "nonStream": "https://a6api.com/v1/chat/completions",
   "stream": "https://a6api.com/v1/chat/completions",
+}
+`;
+
+exports[`GOLDEN buildUrl (default executor providers) > agentastic → url (stream + non-stream) 1`] = `
+{
+  "nonStream": "https://api.agentastic.ai/v1/responses",
+  "stream": "https://api.agentastic.ai/v1/responses",
 }
 `;
 
@@ -3130,6 +3257,20 @@ exports[`GOLDEN buildUrl (default executor providers) > wandb → url (stream + 
 {
   "nonStream": "https://api.inference.wandb.ai/v1/chat/completions",
   "stream": "https://api.inference.wandb.ai/v1/chat/completions",
+}
+`;
+
+exports[`GOLDEN buildUrl (default executor providers) > workbuddy → url (stream + non-stream) 1`] = `
+{
+  "nonStream": "https://www.workbuddy.ai/v2/chat/completions",
+  "stream": "https://www.workbuddy.ai/v2/chat/completions",
+}
+`;
+
+exports[`GOLDEN buildUrl (default executor providers) > workbuddy-cn → url (stream + non-stream) 1`] = `
+{
+  "nonStream": "https://www.workbuddy.cn/v2/chat/completions",
+  "stream": "https://www.workbuddy.cn/v2/chat/completions",
 }
 `;
 
