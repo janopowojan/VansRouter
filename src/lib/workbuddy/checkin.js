@@ -233,10 +233,11 @@ export async function runAllCheckins(deps = {}) {
   const loadConnections = deps.loadConnections
     || (async () => getProviderConnections({ isActive: true }));
   const sleep = deps.sleep || ((ms) => new Promise((r) => setTimeout(r, ms)));
-  const notify = deps.notify || (async (event, data) => {
-    const { sendNotification } = await import("@/lib/notify.js");
-    return sendNotification(event, data);
-  });
+  // VansRouter has no notification module (9router-pro imports @/lib/notify.js
+  // here). A dynamic import() still gets statically resolved by webpack, so
+  // importing a non-existent module would break the production build — the
+  // default is a no-op and claims/failures are still recorded (kv + logs).
+  const notify = deps.notify || (async () => {});
 
   const connections = (await loadConnections()).filter(isCheckinConnection);
   const records = [];
