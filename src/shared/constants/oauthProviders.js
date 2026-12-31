@@ -21,4 +21,6 @@ export const DEVICE_CODE_OAUTH_PROVIDERS = [
   "opencode-go",
   "opencode-zen",
   "opendesign-go",
+  "workbuddy",
+  "workbuddy-cn",
 ];

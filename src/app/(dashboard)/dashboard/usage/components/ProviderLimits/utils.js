@@ -558,6 +558,10 @@ export function parseQuotaData(provider, data) {
 
       case "codebuddy-cn":
       case "codebuddy-intl":
+      // WorkBuddy (intl + CN) mirrors the CodeBuddy billing shape: refill packs
+      // plus one-shot bonus packs, same `recurring` semantics.
+      case "workbuddy":
+      case "workbuddy-cn":
         // CodeBuddy CN/Intl mix recurring refill packs ("Monthly"/"Weekly"/...)
         // with one-shot bonus packs ("Bonus Pack N"). Forward `recurring`
         // so the UI can show "Expires in" for bonus packs (whose resetAt is
@@ -697,6 +701,27 @@ export function parseQuotaData(provider, data) {
               unlimited: quota.unlimited,
               unit: quota.unit,
               windowStart: quota.windowStart,
+            });
+          });
+        }
+        break;
+
+      case "agentastic":
+        // Free account: real 30d token/request counts, no cap reported.
+        if (data.quotas) {
+          Object.entries(data.quotas).forEach(([name, quota]) => {
+            normalizedQuotas.push({
+              name,
+              used: quota.used || 0,
+              total: quota.total || 0,
+              unit: quota.unit,
+              unlimited: quota.unlimited,
+              showFullBar: quota.showFullBar === true,
+              neutralBar: quota.neutralBar === true,
+              usedDisplay: quota.usedDisplay || null,
+              emptyMessage: quota.emptyMessage || null,
+              detailLeft: quota.detailLeft || null,
+              detailRight: quota.detailRight || null,
             });
           });
         }

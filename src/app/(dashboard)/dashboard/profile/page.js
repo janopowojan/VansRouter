@@ -23,6 +23,8 @@ export default function ProfilePage() {
   const [passLoading, setPassLoading] = useState(false);
   const [dbLoading, setDbLoading] = useState(false);
   const [dbStatus, setDbStatus] = useState({ type: "", message: "" });
+  const [checkinInfo, setCheckinInfo] = useState(null);
+  const [checkinLoading, setCheckinLoading] = useState(false);
   const [dbAuth, setDbAuth] = useState({ open: false, mode: "", password: "" });
   const pendingImportRef = useRef(null);
   const [oidcForm, setOidcForm] = useState({
@@ -88,6 +90,60 @@ export default function ProfilePage() {
       setOidcRedirectUri(`${window.location.origin}/api/auth/oidc/callback`);
     }
   }, []);
+
+  const loadCheckinInfo = async () => {
+    try {
+      const res = await fetch("/api/settings/workbuddy-checkin");
+      if (res.ok) setCheckinInfo(await res.json());
+    } catch {
+      // Card renders without live info; toggle stays disabled (null state).
+    }
+  };
+
+  useEffect(() => { loadCheckinInfo(); }, []);
+
+  const handleWorkbuddyCheckinToggle = async () => {
+    if (!checkinInfo) return;
+    const next = !checkinInfo.enabled;
+    try {
+      const res = await fetch("/api/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workbuddyCheckinEnabled: next }),
+      });
+      if (!res.ok) throw new Error("Failed to update WorkBuddy check-in");
+      setSettings((prev) => ({ ...prev, workbuddyCheckinEnabled: next }));
+      setCheckinInfo((prev) => (prev ? { ...prev, enabled: next } : prev));
+    } catch (err) {
+      setDbStatus({ type: "error", message: err.message || "Failed to update WorkBuddy check-in" });
+    }
+  };
+
+  const handleWorkbuddyCheckinNow = async (connectionId = null) => {
+    setCheckinLoading(true);
+    setDbStatus({ type: "", message: "" });
+    try {
+      const res = await fetch("/api/settings/workbuddy-checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(connectionId ? { connectionId } : {}),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error?.message || data.error || "Check-in failed");
+      await loadCheckinInfo();
+      const first = data.results?.[0];
+      setDbStatus({
+        type: first && !first.ok ? "error" : "success",
+        message: first ? `${first.provider}: ${first.report}` : "No WorkBuddy connections found",
+      });
+    } catch (err) {
+      setDbStatus({ type: "error", message: err.message || "Failed to run WorkBuddy check-in" });
+    } finally {
+      setCheckinLoading(false);
+    }
+  };
+
+  const formatCheckinTime = (value) => (value ? new Date(value).toLocaleString() : "");
 
   const updateOutboundProxy = async (e) => {
     e.preventDefault();
@@ -644,6 +700,60 @@ export default function ProfilePage() {
               </p>
             )}
           </div>
+        </Card>
+
+        {/* WorkBuddy daily check-in */}
+        <Card>
+          <div className="flex items-center gap-3 mb-4">
+            <div className="size-10 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[20px]">check_circle</span>
+            </div>
+            <h3 className="text-base sm:text-lg font-semibold">WorkBuddy daily check-in</h3>
+          </div>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-medium text-sm sm:text-base">Auto check-in</p>
+              <p className="text-xs sm:text-sm text-text-muted">
+                Claim daily credits on every active WorkBuddy / CodeBuddy connection (checked about every 5 hours, idempotent).
+              </p>
+            </div>
+            <Toggle
+              checked={checkinInfo?.enabled ?? false}
+              onChange={handleWorkbuddyCheckinToggle}
+              disabled={!checkinInfo}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <Button variant="outline" size="sm" onClick={() => handleWorkbuddyCheckinNow()} loading={checkinLoading}>
+              Check in now
+            </Button>
+            {checkinInfo?.lastRunAt && (
+              <span className="text-xs text-text-muted">Last run: {formatCheckinTime(checkinInfo.lastRunAt)}</span>
+            )}
+          </div>
+          {checkinInfo?.results?.length > 0 && (
+            <div className="flex flex-col divide-y divide-border rounded-lg border border-border mt-3">
+              {checkinInfo.results.map((r) => (
+                <div key={r.connectionId} className="flex flex-wrap items-center gap-2 px-3 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium">{r.name || r.provider}</p>
+                    <p className="text-[11px] text-text-muted">
+                      {r.at ? `${formatCheckinTime(r.at)} · ` : ""}{r.report}
+                    </p>
+                  </div>
+                  <span className={`text-[11px] font-medium ${r.ok ? "text-green-600 dark:text-green-400" : "text-red-500"}`}>
+                    {r.result}
+                  </span>
+                  <Button variant="ghost" size="sm" onClick={() => handleWorkbuddyCheckinNow(r.connectionId)} loading={checkinLoading}>
+                    Retry
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+          {checkinInfo && !checkinInfo.results?.length && (
+            <p className="text-xs text-text-muted mt-3">No check-in runs yet — use “Check in now” or enable the schedule.</p>
+          )}
         </Card>
 
         {/* Language */}

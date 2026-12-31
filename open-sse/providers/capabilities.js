@@ -911,6 +911,12 @@ export const PROVIDER_CAPABILITIES = {
   },
 };
 
+// WorkBuddy serves Tencent models via OpenAI-compatible gateway with same
+// capabilities as codebuddy-cn (shared wire contract).
+PROVIDER_CAPABILITIES.workbuddy = PROVIDER_CAPABILITIES["codebuddy-cn"];
+PROVIDER_CAPABILITIES["workbuddy-cn"] = PROVIDER_CAPABILITIES["codebuddy-cn"];
+PROVIDER_CAPABILITIES.wb = PROVIDER_CAPABILITIES["codebuddy-cn"];
+PROVIDER_CAPABILITIES.wbcn = PROVIDER_CAPABILITIES["codebuddy-cn"];
 PROVIDER_CAPABILITIES["alicode-intl"] = PROVIDER_CAPABILITIES.alicode;
 PROVIDER_CAPABILITIES.kgw = PROVIDER_CAPABILITIES["kilo-gateway"];
 PROVIDER_CAPABILITIES.bzl = PROVIDER_CAPABILITIES.bazaarlink;

@@ -176,6 +176,9 @@ import p171 from "./desearch.js";
 import p172 from "./google-ai-plan.js";
 import p173 from "./chatgpt.js";
 import nousProvider from "./nous.js";
+import pWorkbuddy from "./workbuddy.js";
+import pWorkbuddyCn from "./workbuddy-cn.js";
+import pAgentastic from "./agentastic.js";
 
 export default [
   p0,
@@ -353,5 +356,8 @@ export default [
   p171,
   p172,
   p173,
-  nousProvider
+  nousProvider,
+  pWorkbuddy,
+  pWorkbuddyCn,
+  pAgentastic
 ];

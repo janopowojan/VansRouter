@@ -33,6 +33,8 @@ import { DefaultExecutor } from "./default.js";
 import { MinimaxCodeExecutor } from "./minimax-code.js";
 import { DevinCliExecutor } from "./devin-cli.js";
 import { MistralExecutor } from "./mistral.js";
+import { WorkbuddyExecutor } from "./workbuddy.js";
+import { AgentasticExecutor } from "./agentastic.js";
 
 import FreebuffExecutor from "./freebuff.js";
 
@@ -82,6 +84,11 @@ const executors = {
   mistral: new MistralExecutor(),
 
   freebuff: new FreebuffExecutor(),
+  workbuddy: new WorkbuddyExecutor(),
+  wb: new WorkbuddyExecutor(),
+  "workbuddy-cn": new WorkbuddyExecutor("workbuddy-cn"),
+  wbcn: new WorkbuddyExecutor("workbuddy-cn"),
+  agentastic: new AgentasticExecutor(),
   bedrock: new BedrockExecutor(),
   br: new BedrockExecutor(), // Alias for bedrock
   // Second Bedrock entry for xAI's Grok, which speaks OpenAI Chat Completions rather than the
@@ -137,3 +144,5 @@ export { DevinCliExecutor } from "./devin-cli.js";
 export { MistralExecutor } from "./mistral.js";
 export { CodeBuddyIntlExecutor } from "./codebuddy-intl.js";
 export { FreebuffExecutor } from "./freebuff.js";
+export { WorkbuddyExecutor } from "./workbuddy.js";
+export { AgentasticExecutor } from "./agentastic.js";

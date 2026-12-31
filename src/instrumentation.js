@@ -38,6 +38,15 @@ export async function register() {
   if (process.env.NODE_ENV === "development") return;
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
+  // WorkBuddy daily check-in scheduler (opt-in via settings.workbuddyCheckinEnabled;
+  // the tick itself is fail-open and re-reads settings before doing anything).
+  try {
+    const { startWorkbuddyCheckinScheduler } = await import("@/lib/workbuddy/checkin.js");
+    startWorkbuddyCheckinScheduler();
+  } catch (e) {
+    console.warn("[instrumentation] WorkBuddy check-in scheduler failed to start:", e?.message || e);
+  }
+
   const { reactivateExpiredKimchiAccounts } = await import(
     "./sse/services/kimchiQuotaReactivation.js"
   );

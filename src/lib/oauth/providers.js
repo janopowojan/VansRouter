@@ -76,6 +76,9 @@ import opencodeConsole from "./providers/opencode-console.js";
 import googleAiPlan from "./providers/google-ai-plan.js";
 import chatgpt from "./providers/chatgpt.js";
 import opendesign from "./providers/opendesign.js";
+import workbuddy from "./providers/workbuddy.js";
+import workbuddyCn from "./providers/workbuddy-cn.js";
+import agentastic from "./providers/agentastic.js";
 
 export { extractCodexAccountInfo, fetchKiroProfileArn };
 
@@ -104,7 +107,7 @@ async function discoverXaiEndpoints() {
 }
 
 // Provider configurations
-const PROVIDERS = {
+export const PROVIDERS = {
   claude: {
     config: CLAUDE_CONFIG,
     flowType: "authorization_code_pkce",
@@ -1512,6 +1515,9 @@ const PROVIDERS = {
   "google-ai-plan": googleAiPlan,
   chatgpt,
   "opendesign-go": opendesign,
+  workbuddy,
+  "workbuddy-cn": workbuddyCn,
+  agentastic,
 };
 
 /**

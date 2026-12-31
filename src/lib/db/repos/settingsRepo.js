@@ -31,6 +31,10 @@ const DEFAULT_SETTINGS = {
   observabilityBatchSize: 20,
   observabilityFlushIntervalMs: 5000,
   observabilityMaxJsonSize: 5,
+  // WorkBuddy daily check-in (claims free credits on workbuddy /
+  // workbuddy-cn connections). Opt-in: it performs a write against the
+  // upstream account on a schedule.
+  workbuddyCheckinEnabled: false,
   outboundProxyEnabled: false,
   outboundProxyUrl: "",
   outboundNoProxy: "",

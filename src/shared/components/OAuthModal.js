@@ -573,6 +573,15 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
         return;
       }
 
+      // Agentastic: callback page shows one-time code agentastic:<state>:<code>
+      if (provider === "agentastic") {
+        const m = input.match(/^agentastic:([A-Za-z0-9_-]{43}):([A-Za-z0-9_.~-]{1,2048})$/);
+        if (!m) throw new Error("Paste the one-time code from Agentastic (agentastic:...)");
+        if (authData?.state && m[1] !== authData.state) throw new Error("Code does not match this sign-in attempt; start Connect again");
+        await exchangeTokens(m[2], m[1]);
+        return;
+      }
+
       // URL parsing works for both http(s):// and custom schemes like zcode://
       const url = new URL(input);
       const code = url.searchParams.get("code") || url.searchParams.get("authCode");
@@ -611,7 +620,9 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
   const isXaiProvider = provider === "xai";
   const deviceLoginUrl = deviceData?.verification_uri_complete || deviceData?.verification_uri || "";
   const modalTitle = isXaiProvider ? "Connect Grok Build OAuth" : `Connect ${providerInfo.name}`;
-  const manualPlaceholder = isXaiProvider
+  const manualPlaceholder = provider === "agentastic"
+    ? "agentastic:...:..."
+    : isXaiProvider
     ? "http://127.0.0.1:56121/callback?code=... or copied code"
     : placeholderUrl;
 
@@ -661,7 +672,9 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess, 
                   Step 2: Paste the {provider === "xai" ? "callback URL or copied code" : "callback URL"} here
                 </p>
                 <p className="text-xs text-text-muted mb-2">
-                  {provider === "xai"
+                  {provider === "agentastic"
+                    ? "After signing in, Agentastic shows a one-time code — copy it and paste it here."
+                    : provider === "xai"
                     ? "If xAI shows a code instead of redirecting, paste that code here."
                     : "After authorization, copy the full URL from your browser."}
                 </p>

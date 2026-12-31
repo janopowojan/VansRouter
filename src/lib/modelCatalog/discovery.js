@@ -24,6 +24,7 @@ import { NOUS_MODELS_URL, normalizeNousModels } from "open-sse/services/nous.js"
 import { resolveCommandCodeModels } from "open-sse/services/commandcodeModels.js";
 import { resolveMiniMaxModels } from "open-sse/services/minimaxModels.js";
 import { resolveCodeBuddyModels } from "open-sse/services/codebuddyModels.js";
+import { WORKBUDDY_MODELS_CONFIG, WORKBUDDY_CN_MODELS_CONFIG } from "open-sse/services/workbuddyModels.js";
 import { installCodeBuddyMetadataSource } from "open-sse/providers/codebuddyMetadataOverride.js";
 import { getCapabilitiesForModel } from "open-sse/providers/capabilities.js";
 import { getThinkingLevels } from "open-sse/providers/thinkingLevels.js";
@@ -588,6 +589,8 @@ const PROVIDER_MODELS_CONFIG = {
   "qoder-cn": buildQoderModelsResolver("qoder-cn"),
   "codebuddy-cn": buildCodeBuddyModelsResolver("codebuddy-cn"),
   "codebuddy-intl": buildCodeBuddyModelsResolver("codebuddy-intl"),
+  workbuddy: WORKBUDDY_MODELS_CONFIG,
+  "workbuddy-cn": WORKBUDDY_CN_MODELS_CONFIG,
   "gemini-cli": {
     ...createOpenAIModelsConfig(GEMINI_CLI_MODELS_URL),
     method: "POST",
@@ -639,7 +642,7 @@ const PROVIDER_MODELS_CONFIG = {
 };
 
 
-const REFRESHABLE = new Set(["claude", "codex", "antigravity", "gemini-cli", "kimi", "xai"]);
+const REFRESHABLE = new Set(["claude", "codex", "antigravity", "gemini-cli", "kimi", "xai", "workbuddy", "workbuddy-cn"]);
 const MODEL_FIELDS = [
   "upstreamModelId", "quotaFamily", "contextLength", "maxOutputTokens", "rateMultiplier", "description",
   "isVL", "isReasoning", "provider", "contextLengthInMaxMode", "supportsTools", "supportsImages",

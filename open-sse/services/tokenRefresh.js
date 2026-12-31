@@ -2,6 +2,8 @@ import { PROVIDERS, PROVIDER_OAUTH } from "../config/providers.js";
 import { OAUTH_ENDPOINTS, REFRESH_LEAD_MS } from "../config/appConstants.js";
 import { dedupRefresh } from "./tokenRefresh/dedup.js";
 import { refreshGoogleAiPlanToken } from "./googleAiPlanAuth.js";
+import { refreshWorkbuddyToken, refreshWorkbuddyCnToken } from "./tokenRefresh/workbuddy.js";
+import { refreshAgentasticToken } from "./agentasticAuth.js";
 import {
   refreshXaiToken,
   refreshAccessToken,
@@ -279,6 +281,11 @@ const REFRESH_HANDLERS = {
   gcli: (c, log) => refreshXaiToken(c.refreshToken, log),
   "codebuddy-cn": (c, log) => refreshCodebuddyToken(c.refreshToken, log, "codebuddy-cn"),
   "codebuddy-intl": (c, log) => refreshCodebuddyToken(c.refreshToken, log, "codebuddy-intl"),
+  workbuddy: (c, log) => refreshWorkbuddyToken(c.refreshToken, log),
+  wb: (c, log) => refreshWorkbuddyToken(c.refreshToken, log),
+  "workbuddy-cn": (c, log) => refreshWorkbuddyCnToken(c.refreshToken, log),
+  wbcn: (c, log) => refreshWorkbuddyCnToken(c.refreshToken, log),
+  agentastic: (c, log) => refreshAgentasticToken(c, log),
   gitlab: (c, log) => refreshAccessToken("gitlab", c.refreshToken, c, log),
   cline: (c, log) => refreshClineToken(c.refreshToken, log),
   clinepass: (c, log) => refreshClineToken(c.refreshToken, log),
