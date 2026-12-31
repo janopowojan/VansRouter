@@ -22,7 +22,7 @@ export async function register() {
 
     // Server-only: lets capabilities.js read the user's per-model overrides
     // (model editor) without pulling the DB into the browser bundle.
-    const { installUserCapsSource } = await import("@/lib/userModelCaps.js");
+    const { installUserCapsSource } = await import("./lib/userModelCaps.js");
     await installUserCapsSource();
 
     // Server-only: live CodeBuddy model metadata from /v3/config overlays the
