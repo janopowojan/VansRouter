@@ -313,7 +313,7 @@ export default function ProvidersPage() {
   return (
     <div className="flex min-w-0 flex-col gap-6 px-1 sm:px-0">
       {!hasAnyResult && (
-        <div className="text-center py-8 border border-dashed border-border rounded-xl">
+        <div className="text-center py-6 border border-dashed border-border rounded-m3-md">
           <span className="material-symbols-outlined text-[32px] text-text-muted mb-2">
             search_off
           </span>
@@ -323,25 +323,25 @@ export default function ProvidersPage() {
 
       {/* Custom Providers (OpenAI/Anthropic Compatible) — dynamic */}
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-[15px] sm:text-base font-semibold flex items-center gap-2 leading-tight">
             Custom Providers (OpenAI/Anthropic Compatible){" "}
           </h2>
-          <div className="grid grid-cols-1 gap-2 sm:flex sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               size="sm"
               icon="add"
               onClick={() => setShowAddAnthropicCompatibleModal(true)}
-              className="w-full sm:w-auto"
+              className="rounded-m3-full"
             >
               Add Anthropic Compatible
             </Button>
             <Button
               size="sm"
-              variant="secondary"
+              variant="ghost"
               icon="add"
               onClick={() => setShowAddCompatibleModal(true)}
-              className="w-full sm:w-auto"
+              className="rounded-m3-full"
             >
               Add OpenAI Compatible
             </Button>
@@ -349,9 +349,9 @@ export default function ProvidersPage() {
         </div>
         {compatibleProviders.length === 0 &&
         anthropicCompatibleProviders.length === 0 ? (
-          <div className="flex items-center justify-center gap-2 py-2 border border-dashed border-border rounded-xl text-text-muted text-sm">
+          <div className="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-m3-md text-text-muted text-xs">
             <span className="material-symbols-outlined text-[18px]">extension</span>
-            <span>No custom providers — use buttons above to add OpenAI/Anthropic compatible endpoints</span>
+            <span>No custom providers — add an OpenAI/Anthropic compatible endpoint above</span>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
@@ -378,8 +378,8 @@ export default function ProvidersPage() {
       {/* OAuth Providers */}
       {oauthEntries.length > 0 && (
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-[15px] sm:text-base font-semibold flex items-center gap-2 leading-tight">
             OAuth Providers
           </h2>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
@@ -387,11 +387,7 @@ export default function ProvidersPage() {
             <button
               onClick={() => handleBatchTest("oauth")}
               disabled={!!testingMode}
-              className={`flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors sm:w-auto sm:py-1.5 ${
-                testingMode === "oauth"
-                  ? "bg-primary/20 border-primary/40 text-primary animate-pulse"
-                  : "bg-bg border-border text-text-muted hover:text-text-main hover:border-primary/40"
-              }`}
+              className={`inline-flex items-center gap-1.5 rounded-m3-full px-3 h-8 text-xs font-medium transition-colors shrink-0 ${testingMode === "oauth" ? "bg-primary/15 text-primary" : "text-text-muted hover:bg-surface-2 hover:text-text-main"}`}
               title="Test all OAuth connections"
               aria-label="Test all OAuth connections"
             >
@@ -427,18 +423,14 @@ export default function ProvidersPage() {
       {/* Free Tier Providers */}
       {(freeEntries.length > 0 || freeTierEntries.length > 0) && (
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-[15px] sm:text-base font-semibold flex items-center gap-2 leading-tight">
             Free Tier Providers
           </h2>
           <button
             onClick={() => handleBatchTest("free")}
             disabled={!!testingMode}
-            className={`flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors sm:w-auto sm:py-1.5 ${
-              testingMode === "free"
-                ? "bg-primary/20 border-primary/40 text-primary animate-pulse"
-                : "bg-bg border-border text-text-muted hover:text-text-main hover:border-primary/40"
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-m3-full px-3 h-8 text-xs font-medium transition-colors shrink-0 ${testingMode === "free" ? "bg-primary/15 text-primary" : "text-text-muted hover:bg-surface-2 hover:text-text-main"}`}
             title="Test all Free connections"
             aria-label="Test all Free provider connections"
           >
@@ -490,18 +482,14 @@ export default function ProvidersPage() {
       {/* API Key Providers — fixed list */}
       {apikeyEntries.length > 0 && (
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h2 className="text-[15px] sm:text-base font-semibold flex items-center gap-2 leading-tight">
             API Key Providers{" "}
           </h2>
           <button
             onClick={() => handleBatchTest("apikey")}
             disabled={!!testingMode}
-            className={`flex w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors sm:w-auto sm:py-1.5 ${
-              testingMode === "apikey"
-                ? "bg-primary/20 border-primary/40 text-primary animate-pulse"
-                : "bg-bg border-border text-text-muted hover:text-text-main hover:border-primary/40"
-            }`}
+            className={`inline-flex items-center gap-1.5 rounded-m3-full px-3 h-8 text-xs font-medium transition-colors shrink-0 ${testingMode === "apikey" ? "bg-primary/15 text-primary" : "text-text-muted hover:bg-surface-2 hover:text-text-main"}`}
             title="Test all API Key connections"
             aria-label="Test all API Key connections"
           >
@@ -544,7 +532,7 @@ export default function ProvidersPage() {
       {webCookieEntries.length > 0 && (
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg sm:text-xl font-semibold flex items-center gap-2 leading-tight">
+          <h2 className="text-[15px] sm:text-base font-semibold flex items-center gap-2 leading-tight">
             Web Cookie Providers{" "}
           </h2>
         </div>
@@ -634,12 +622,13 @@ function ProviderCard({ providerId, provider, stats, authType, onToggle, circuit
     <Link href={`/dashboard/providers/${providerId}`} className="group min-w-0">
       <Card
         padding="xs"
-        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
+        bare
+        className={`m3-state h-full rounded-m3-lg bg-m3-surface-container transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
       >
         <div className="flex min-w-0 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div
-              className="size-8 shrink-0 rounded-lg flex items-center justify-center"
+              className="size-10 shrink-0 rounded-m3-md flex items-center justify-center"
               style={{
                 backgroundColor: `${provider.color?.length > 7 ? provider.color : provider.color + "15"}`,
               }}
@@ -656,7 +645,7 @@ function ProviderCard({ providerId, provider, stats, authType, onToggle, circuit
               />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate font-semibold">{provider.name}</h3>
+              <h3 className="truncate text-[15px] font-medium text-text-main">{provider.name}</h3>
               <div className="flex min-w-0 items-center gap-1.5 text-xs flex-wrap">
                 {allDisabled ? (
                   <Badge variant="default" size="sm">
@@ -751,12 +740,13 @@ function ApiKeyProviderCard({
     <Link href={`/dashboard/providers/${providerId}`} className="group min-w-0">
       <Card
         padding="xs"
-        className={`h-full hover:bg-black/[0.01] dark:hover:bg-white/[0.01] transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
+        bare
+        className={`m3-state h-full rounded-m3-lg bg-m3-surface-container transition-colors cursor-pointer ${allDisabled ? "opacity-50" : ""}`}
       >
         <div className="flex min-w-0 items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
             <div
-              className="size-8 shrink-0 rounded-lg flex items-center justify-center"
+              className="size-10 shrink-0 rounded-m3-md flex items-center justify-center"
               style={{
                 backgroundColor: `${provider.color?.length > 7 ? provider.color : provider.color + "15"}`,
               }}
@@ -773,7 +763,7 @@ function ApiKeyProviderCard({
               />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate font-semibold">{provider.name}</h3>
+              <h3 className="truncate text-[15px] font-medium text-text-main">{provider.name}</h3>
               <div className="flex min-w-0 items-center gap-1.5 text-xs flex-wrap">
                 {allDisabled ? (
                   <Badge variant="default" size="sm">

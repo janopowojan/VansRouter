@@ -1104,8 +1104,8 @@ export default function APIPageClient() {
         </div>
       )}
       {/* Endpoint Card */}
-      <Card>
-        <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+      <Card bare padding="none" className="rounded-m3-xl bg-m3-surface-container p-5">
+        <h2 className="text-base font-semibold mb-4 flex items-center gap-2">
           <span className="material-symbols-outlined text-primary">api</span>
           API Endpoint
         </h2>
@@ -1511,13 +1511,13 @@ export default function APIPageClient() {
       </Card>
 
       {/* API Keys */}
-      <Card id="require-api-key">
+      <Card id="require-api-key" bare padding="none" className="rounded-m3-xl bg-m3-surface-container p-5">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold flex items-center gap-2">
+          <h2 className="text-base font-semibold flex items-center gap-2">
             <span className="material-symbols-outlined text-primary">vpn_key</span>
             API Keys
           </h2>
-          <Button icon="add" onClick={() => setShowAddModal(true)}>
+          <Button icon="add" onClick={() => setShowAddModal(true)} className="rounded-m3-full">
             Create Key
           </Button>
         </div>
@@ -1565,13 +1565,13 @@ export default function APIPageClient() {
         )}
 
         {keys.length === 0 ? (
-          <div className="text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
-              <span className="material-symbols-outlined text-[32px]">vpn_key</span>
+          <div className="text-center py-8">
+            <div className="inline-flex items-center justify-center size-14 rounded-m3-full bg-m3-primary-container text-m3-on-primary-container mb-3">
+              <span className="material-symbols-outlined text-[26px]">vpn_key</span>
             </div>
             <p className="text-text-main font-medium mb-1">No API keys yet</p>
             <p className="text-sm text-text-muted mb-4">Create your first API key to get started</p>
-            <Button icon="add" onClick={() => setShowAddModal(true)}>
+            <Button icon="add" onClick={() => setShowAddModal(true)} className="rounded-m3-full">
               Create Key
             </Button>
           </div>

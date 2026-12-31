@@ -248,15 +248,16 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
   };
 
   return (
-    <header className="shrink-0 flex items-center justify-between gap-3 px-4 lg:px-8 pt-3 pb-2 border-b border-border-subtle bg-surface/60 backdrop-blur-xl lg:bg-transparent lg:backdrop-blur-none z-20">
+    <header className="shrink-0 flex items-center justify-between gap-2 pl-3 pr-4 lg:px-8 h-16 border-b border-border-subtle bg-surface/80 backdrop-blur-xl z-20">
       {/* Mobile menu button */}
-      <div className="flex items-center gap-3 lg:hidden shrink-0">
+      <div className="flex items-center gap-1 lg:hidden shrink-0">
         {showMenuButton && (
           <button
             onClick={onMenuClick}
-            className="text-text-main hover:text-primary transition-colors"
+            aria-label="Open menu"
+            className="m3-state flex items-center justify-center size-10 rounded-m3-full text-text-main"
           >
-            <span className="material-symbols-outlined">menu</span>
+            <span className="material-symbols-outlined text-[22px]">menu</span>
           </button>
         )}
       </div>
@@ -304,14 +305,14 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
             ))}
           </div>
         ) : title ? (
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
               {icon && (
-                <span className="material-symbols-outlined text-primary text-xl lg:text-2xl">
+                <span className="hidden lg:inline material-symbols-outlined text-primary text-2xl">
                   {icon}
                 </span>
               )}
-              <h1 className="text-base lg:text-2xl font-semibold tracking-tight truncate">
+              <h1 className="text-[15px] sm:text-base lg:text-2xl font-semibold tracking-tight truncate">
                 {translate(title)}
               </h1>
             </div>
@@ -363,12 +364,12 @@ function HeaderFilter() {
   if (!visible) return null;
 
   return (
-    <div className="relative w-[120px] sm:w-[140px]">
+    <div className="relative w-[100px] sm:w-[140px] shrink-0">
       <select
         value={value}
         onChange={(e) => setValue(e.target.value)}
         aria-label="Filter"
-        className="w-full h-8 pl-2.5 pr-6 rounded-lg border border-border bg-surface/60 text-xs sm:text-sm text-text-main cursor-pointer focus:outline-none focus:border-primary/50 transition-colors"
+        className="w-full h-10 pl-4 pr-7 rounded-m3-full bg-m3-surface-container text-xs sm:text-sm text-text-main cursor-pointer appearance-none focus:outline-none focus:ring-2 focus:ring-m3-primary/30 transition-shadow"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -376,6 +377,9 @@ function HeaderFilter() {
           </option>
         ))}
       </select>
+      <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-text-muted text-[18px] pointer-events-none">
+        expand_more
+      </span>
     </div>
   );
 }
@@ -389,8 +393,8 @@ function HeaderSearch() {
   if (!visible) return null;
 
   return (
-    <div className="relative w-[160px] sm:w-[220px]">
-      <span className="material-symbols-outlined absolute left-2 top-1/2 -translate-y-1/2 text-text-muted text-[16px] pointer-events-none">
+    <div className="relative flex-1 min-w-0 max-w-[220px] sm:w-[220px]">
+      <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-[18px] pointer-events-none">
         search
       </span>
       <input
@@ -398,7 +402,7 @@ function HeaderSearch() {
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder={placeholder}
-        className="w-full h-8 pl-7 pr-7 rounded-lg border border-border bg-surface/60 text-sm focus:outline-none focus:border-primary/50 transition-colors"
+        className="w-full h-10 pl-10 pr-8 rounded-m3-full bg-m3-surface-container text-sm text-text-main placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-m3-primary/30 transition-shadow"
       />
       {query && (
         <button

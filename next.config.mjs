@@ -11,6 +11,8 @@ const proxyClientMaxBodySize = process.env.NINEROUTER_PROXY_CLIENT_MAX_BODY_SIZE
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Dev-only: allow the custom tunnel hostnames to reach Next dev resources (HMR, chunks).
+  allowedDevOrigins: ["t.dluto.dpdns.org", "chat.dluto.dpdns.org", "llm.dluto.dpdns.org"],
   distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   // Keep `open` external: it derives its own directory from import.meta.url.
