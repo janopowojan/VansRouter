@@ -122,7 +122,7 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           ok=""
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             if curl -fsS "http://127.0.0.1:20199/api/health" >/dev/null 2>&1; then ok=1; break; fi
             sleep 2
           done
