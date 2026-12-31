@@ -19,6 +19,7 @@ export default function Card({
   padding = "md",
   hover = false,
   elev = false,
+  bare = false,
   className,
   ...props
 }) {
@@ -26,8 +27,8 @@ export default function Card({
   return (
     <div
       className={cn(
-        "bg-surface border border-border-subtle",
-        elev ? "rounded-[14px] shadow-[var(--shadow-elev)]" : "rounded-[14px] shadow-[var(--shadow-soft)]",
+        !bare && "bg-m3-surface-container",
+        !bare && (elev ? "rounded-m3-xl shadow-[var(--shadow-elev)]" : "rounded-m3-xl"),
         hover && "hover:shadow-[var(--shadow-warm)] hover:border-brand-500/30 transition-all cursor-pointer",
         CARD_PADDINGS[padding],
         className
@@ -63,8 +64,8 @@ Card.Section = function CardSection({ children, className, ...props }) {
   return (
     <div
       className={cn(
-        "p-4 rounded-[10px]",
-        "bg-bg border border-border-subtle",
+        "p-4 rounded-m3-lg",
+        "bg-m3-surface-container-low",
         className
       )}
       {...props}

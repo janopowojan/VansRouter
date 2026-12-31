@@ -414,14 +414,14 @@ export default function CombosPage() {
 
       {/* Combos List */}
       {combos.length === 0 ? (
-        <Card>
-          <div className="text-center py-12">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 text-primary mb-4">
-              <span className="material-symbols-outlined text-[32px]">layers</span>
+        <Card bare padding="none" className="rounded-m3-xl bg-m3-surface-container p-6">
+          <div className="text-center py-8">
+            <div className="inline-flex items-center justify-center size-14 rounded-m3-full bg-m3-primary-container text-m3-on-primary-container mb-3">
+              <span className="material-symbols-outlined text-[26px]">layers</span>
             </div>
             <p className="text-text-main font-medium mb-1">No combos yet</p>
             <p className="text-sm text-text-muted mb-4">Create model combos with fallback support</p>
-            <Button icon="add" onClick={() => setShowCreateModal(true)} className="w-full sm:w-auto">
+            <Button icon="add" onClick={() => setShowCreateModal(true)} className="w-full sm:w-auto rounded-m3-full">
               Create Combo
             </Button>
           </div>
@@ -429,7 +429,7 @@ export default function CombosPage() {
       ) : (
         <div className="flex flex-col gap-3">
           {/* Selection toolbar */}
-          <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-black/5 bg-black/[0.015] px-3 py-2 dark:border-white/5 dark:bg-white/[0.02] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-col gap-2 rounded-m3-lg bg-m3-surface-container px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
             <label className="flex cursor-pointer items-center gap-2 text-xs text-text-muted hover:text-primary select-none">
               <input
                 type="checkbox"
@@ -575,7 +575,7 @@ function ComboCard({ combo, getCaps, activeProviders = [], copied, onCopy, onEdi
   const isFusion = current === "fusion";
 
   return (
-    <Card padding="sm" className={`group ${selected ? "ring-1 ring-primary/40 bg-primary/[0.03]" : ""}`}>
+    <Card padding="sm" bare className={`m3-state group rounded-m3-lg bg-m3-surface-container ${selected ? "ring-2 ring-m3-primary/40" : ""}`}>
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
           <label className="flex shrink-0 items-center pt-1 sm:pt-0 cursor-pointer" title="Select combo">
@@ -588,8 +588,8 @@ function ComboCard({ combo, getCaps, activeProviders = [], copied, onCopy, onEdi
               aria-label={`Select ${combo.name}`}
             />
           </label>
-          <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-primary text-[18px]">layers</span>
+          <div className="size-10 rounded-m3-md bg-m3-primary-container text-m3-on-primary-container flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[20px]">layers</span>
           </div>
           <div className="min-w-0 flex-1">
             <code className="block truncate font-mono text-sm font-medium">{combo.name}</code>

@@ -17,20 +17,18 @@ const VISIBLE_MEDIA_KINDS = ["embedding", "image", "video", "tts", "stt", "syste
 // Combined entry: webSearch + webFetch share one page at /dashboard/media-providers/web
 const COMBINED_WEB_ITEM = { id: "web", label: "Web Fetch & Search", icon: "travel_explore", href: "/dashboard/media-providers/web" };
 
-const navItems = [
+const generalItems = [
   { href: "/dashboard/endpoint", label: "Endpoint & Key", icon: "api" },
   { href: "/dashboard/providers", label: "Providers", icon: "dns" },
   // { href: "/dashboard/basic-chat", label: "Basic Chat", icon: "chat" }, // Hidden
   { href: "/dashboard/combos", label: "Combos", icon: "layers" },
   { href: "/dashboard/usage", label: "Usage", icon: "bar_chart" },
   { href: "/dashboard/quota", label: "Quota Tracker", icon: "data_usage" },
-  { href: "/dashboard/token-saver", label: "Token Saver", icon: "savings" },
-  { href: "/dashboard/cli-tools", label: "CLI Tools", icon: "terminal" },
 ];
 
-const debugItems = [
-  { href: "/dashboard/console-log", label: "Console Log", icon: "terminal" },
-  { href: "/dashboard/translator", label: "Translator", icon: "translate" },
+const advancedItems = [
+  { href: "/dashboard/token-saver", label: "Token Saver", icon: "savings" },
+  { href: "/dashboard/cli-tools", label: "CLI Tools", icon: "terminal" },
 ];
 
 const systemItems = [
@@ -38,6 +36,67 @@ const systemItems = [
   { href: "/dashboard/proxy-fitness", label: "Proxy Fitness", icon: "network_check" },
   { href: "/dashboard/skills", label: "Skills", icon: "extension" },
 ];
+
+const debugItems = [
+  { href: "/dashboard/console-log", label: "Console Log", icon: "terminal" },
+  { href: "/dashboard/translator", label: "Translator", icon: "translate" },
+];
+
+function NavSection({ label, collapsed = false, onToggle, children }) {
+  return (
+    <div className="pt-5 first:pt-0">
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={!onToggle}
+        className={cn(
+          "flex items-center gap-1.5 px-3 mb-1 text-[11px] font-medium uppercase tracking-[0.08em] text-text-muted/70",
+          onToggle && "hover:text-text-muted cursor-pointer transition-colors"
+        )}
+      >
+        {label}
+        {onToggle && (
+          <span
+            className="material-symbols-outlined text-[14px] transition-transform"
+            style={{ transform: collapsed ? "rotate(0deg)" : "rotate(180deg)" }}
+          >
+            expand_more
+          </span>
+        )}
+      </button>
+      {!collapsed && <div className="space-y-0.5">{children}</div>}
+    </div>
+  );
+}
+
+function NavLink({ item, active, onClose, indent = false }) {
+  return (
+    <Link
+      href={item.href}
+      prefetch={false}
+      onClick={onClose}
+      className={cn(
+        "m3-state flex items-center gap-3 rounded-m3-full h-10 transition-colors",
+        indent ? "pl-8 pr-3" : "px-3",
+        active
+          ? "bg-m3-secondary-container text-m3-on-secondary-container"
+          : "text-text-muted hover:text-text-main"
+      )}
+    >
+      {!indent && (
+        <span
+          className={cn(
+            "material-symbols-outlined text-[18px]",
+            active && "fill-1"
+          )}
+        >
+          {item.icon}
+        </span>
+      )}
+      <span className="text-[13px] font-medium truncate">{item.label}</span>
+    </Link>
+  );
+}
 
 export default function Sidebar({ onClose }) {
   const pathname = usePathname();
@@ -49,9 +108,27 @@ export default function Sidebar({ onClose }) {
   const [isUpdating, setIsUpdating] = useState(false);
   const [shutdownCountdown, setShutdownCountdown] = useState(0);
   const [enableTranslator, setEnableTranslator] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(true);
+  const [systemOpen, setSystemOpen] = useState(true);
+  const [providerStatus, setProviderStatus] = useState(null);
   const { copied, copy } = useCopyToClipboard(2000);
 
   const INSTALL_CMD = UPDATER_CONFIG.installCmdLatest;
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/providers?summary=1")
+      .then((res) => res.json())
+      .then((data) => {
+        if (cancelled) return;
+        const conns = data?.connections || [];
+        const active = new Set(conns.filter((c) => c.isActive).map((c) => c.provider));
+        const all = new Set(conns.map((c) => c.provider));
+        setProviderStatus({ active: active.size, total: all.size });
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [pathname]);
 
   useEffect(() => {
     fetch("/api/settings")
@@ -170,189 +247,110 @@ export default function Sidebar({ onClose }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-2 space-y-0.5 overflow-y-auto custom-scrollbar">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              prefetch={false}
-              onClick={onClose}
-              className={cn(
-                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
-                isActive(item.href)
-                  ? "bg-primary/10 text-primary"
-                  : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-              )}
-            >
-              <span
-                className={cn(
-                  "material-symbols-outlined text-[18px]",
-                  isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
-                )}
-              >
-                {item.icon}
-              </span>
-              <span className="text-[13px] font-medium">{item.label}</span>
-            </Link>
-          ))}
+        <nav className="flex-1 px-4 py-2 overflow-y-auto custom-scrollbar">
+          <NavSection label="General">
+            {generalItems.map((item) => (
+              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
+            ))}
+          </NavSection>
 
-          {/* System section */}
-          <div className="pt-3 mt-2 space-y-0.5">
-            <p className="px-4 text-xs font-semibold text-text-muted/60 uppercase tracking-wider mb-2">
-              System
-            </p>
+          <NavSection label="Advanced features" collapsed={!advancedOpen} onToggle={() => setAdvancedOpen((v) => !v)}>
+            {advancedItems.map((item) => (
+              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
+            ))}
+          </NavSection>
 
+          <NavSection label="System" collapsed={!systemOpen} onToggle={() => setSystemOpen((v) => !v)}>
             {/* Media Providers accordion */}
             <button
               onClick={() => setMediaOpen((v) => !v)}
               className={cn(
-                "w-full flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
+                "m3-state w-full flex items-center gap-3 px-3 h-10 rounded-m3-full transition-colors",
                 pathname.startsWith("/dashboard/media-providers")
-                  ? "bg-primary/10 text-primary"
-                  : "text-text-muted hover:bg-surface-2 hover:text-text-main"
+                  ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                  : "text-text-muted hover:text-text-main"
               )}
             >
               <span className="material-symbols-outlined text-[18px]">perm_media</span>
               <span className="text-[13px] font-medium flex-1 text-left">Media Providers</span>
-              <span className="material-symbols-outlined text-[14px] transition-transform" style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
+              <span className="material-symbols-outlined text-[16px] transition-transform" style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
                 expand_more
               </span>
             </button>
             {mediaOpen && (
-              <div className="pl-4">
+              <div className="space-y-0.5">
                 {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
-                  <Link
+                  <NavLink
                     key={kind.id}
-                    href={`/dashboard/media-providers/${kind.id}`}
-                    prefetch={false}
-                    onClick={onClose}
-                    className={cn(
-                      "flex items-center gap-3 px-4 py-1 rounded-lg transition-all group",
-                      pathname.startsWith(`/dashboard/media-providers/${kind.id}`)
-                        ? "bg-primary/10 text-primary"
-                        : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-                    )}
-                  >
-                    <span className="material-symbols-outlined text-[16px]">{kind.icon}</span>
-                    <span className="text-sm">{kind.label}</span>
-                  </Link>
+                    item={{ href: `/dashboard/media-providers/${kind.id}`, label: kind.label, icon: kind.icon }}
+                    active={pathname.startsWith(`/dashboard/media-providers/${kind.id}`)}
+                    onClose={onClose}
+                    indent
+                  />
                 ))}
-                <Link
-                  key={COMBINED_WEB_ITEM.id}
-                  href={COMBINED_WEB_ITEM.href}
-                  prefetch={false}
-                  onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-3 px-4 py-1 rounded-lg transition-all group",
-                    pathname.startsWith(COMBINED_WEB_ITEM.href)
-                      ? "bg-primary/10 text-primary"
-                      : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-                  )}
-                >
-                  <span className="material-symbols-outlined text-[16px]">{COMBINED_WEB_ITEM.icon}</span>
-                  <span className="text-sm">{COMBINED_WEB_ITEM.label}</span>
-                </Link>
+                <NavLink
+                  item={COMBINED_WEB_ITEM}
+                  active={pathname.startsWith(COMBINED_WEB_ITEM.href)}
+                  onClose={onClose}
+                  indent
+                />
               </div>
             )}
 
             {systemItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                prefetch={false}
-                onClick={onClose}
-                className={cn(
-                  "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
-                  isActive(item.href)
-                    ? "bg-primary/10 text-primary"
-                    : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-                )}
-              >
-                <span
-                  className={cn(
-                    "material-symbols-outlined text-[18px]",
-                    isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
-                  )}
-                >
-                  {item.icon}
-                </span>
-                <span className="text-[13px] font-medium">{item.label}</span>
-              </Link>
+              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
             ))}
 
-            {/* Debug items (inside System section, before Settings) */}
-            {debugItems.map((item) => {
-              const show = item.href !== "/dashboard/translator" || enableTranslator;
-              return show ? (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  prefetch={false}
-                  onClick={onClose}
-                  className={cn(
-                    "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
-                    isActive(item.href)
-                      ? "bg-primary/10 text-primary"
-                      : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "material-symbols-outlined text-[18px]",
-                      isActive(item.href) ? "fill-1" : "group-hover:text-primary transition-colors"
-                    )}
-                  >
-                    {item.icon}
-                  </span>
-                  <span className="text-[13px] font-medium">{item.label}</span>
-                </Link>
-              ) : null;
-            })}
-
-            {/* Remote */}
-            <a
-              href="https://9remote.cc"
-              target="_blank"
-              rel="noreferrer"
-              onClick={onClose}
-              className={cn(
-                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group w-full",
-                "text-text-muted hover:bg-surface-2 hover:text-text-main"
-              )}
-            >
-              <span className="material-symbols-outlined text-[18px] group-hover:text-primary transition-colors">
-                computer
-              </span>
-              <span className="text-[13px] font-medium">9Remote</span>
-              <span className="ml-auto text-[10px] font-semibold px-1 py-0.5 rounded-[3px] bg-orange-500/15 text-orange-400">
-                HOT
-              </span>
-            </a>
-
-            {/* Settings */}
-            <Link
-              href="/dashboard/profile"
-              prefetch={false}
-              onClick={onClose}
-              className={cn(
-                "flex items-center gap-3 px-3 py-1 rounded-lg transition-all group",
-                isActive("/dashboard/profile")
-                  ? "bg-primary/10 text-primary"
-                  : "text-text-muted hover:bg-surface-2 hover:text-text-main"
-              )}
-            >
-              <span
-                className={cn(
-                  "material-symbols-outlined text-[18px]",
-                  isActive("/dashboard/profile") ? "fill-1" : "group-hover:text-primary transition-colors"
-                )}
-              >
-                settings
-              </span>
-              <span className="text-[13px] font-medium">Settings</span>
-            </Link>
-          </div>
+            {debugItems.map((item) => (
+              (item.href !== "/dashboard/translator" || enableTranslator) && (
+                <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
+              )
+            ))}
+          </NavSection>
         </nav>
+
+        {/* Status card + settings */}
+        <div className="px-4 pb-4 pt-2 space-y-2">
+          <Link
+            href="/dashboard/profile"
+            prefetch={false}
+            onClick={onClose}
+            className={cn(
+              "m3-state flex items-center gap-3 px-3 h-10 rounded-m3-full transition-colors",
+              isActive("/dashboard/profile")
+                ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                : "text-text-muted hover:text-text-main"
+            )}
+          >
+            <span className={cn("material-symbols-outlined text-[18px]", isActive("/dashboard/profile") && "fill-1")}>
+              settings
+            </span>
+            <span className="text-[13px] font-medium">Settings</span>
+          </Link>
+
+          <Link
+            href="/dashboard/providers"
+            prefetch={false}
+            onClick={onClose}
+            className="flex items-center justify-between gap-3 rounded-m3-lg bg-m3-surface-container px-4 py-3"
+          >
+            <div className="min-w-0">
+              <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-text-muted">Providers</p>
+              <p className="text-[13px] font-semibold text-text-main">
+                {providerStatus
+                  ? `${providerStatus.active} / ${providerStatus.total} active`
+                  : "—"}
+              </p>
+            </div>
+            <span
+              className={cn(
+                "size-3 rounded-full shrink-0",
+                providerStatus && providerStatus.active > 0 ? "bg-m3-primary" : "bg-m3-outline-variant"
+              )}
+            />
+          </Link>
+        </div>
+
 
       </aside>
 

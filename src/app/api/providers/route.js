@@ -77,6 +77,7 @@ export async function GET(request) {
         connections: connections.map((c) => ({
           provider: c.provider,
           alias: AI_PROVIDERS[c.provider]?.alias || null,
+          isActive: c.isActive !== false,
         })),
         aliasMap,
         providers,

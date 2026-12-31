@@ -5,7 +5,7 @@ import { applyOutboundProxyEnv } from "@/lib/network/outboundProxy";
 import { resetComboRotation } from "open-sse/services/combo.js";
 import bcrypt from "bcryptjs";
 import { getInitialPassword, isStrongInitialPassword } from "@/lib/auth/password";
-import { verifyDashboardAuthToken, verifyPasswordChangeToken } from "@/lib/auth/dashboardSession";
+import { verifyDashboardAuthToken, verifyPasswordChangeToken, setDashboardAuthCookie } from "@/lib/auth/dashboardSession";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -75,7 +75,9 @@ export async function PATCH(request) {
     // password. Anything else in the body is refused before it reaches the DB.
     const cookieStore = await cookies();
     const hasSession = await verifyDashboardAuthToken(cookieStore.get("auth_token")?.value);
+    let usedPasswordChangeGrant = false;
     if (!hasSession && await verifyPasswordChangeToken(cookieStore.get("password_change")?.value)) {
+      usedPasswordChangeGrant = true;
       const keys = Object.keys(body).filter((key) => !PROTECTED_SETTING_KEYS.includes(key));
       const onlyPassword = keys.length > 0 && keys.every((key) => GRANT_ALLOWED_KEYS.has(key));
       if (!onlyPassword || !body.currentPassword) {
@@ -152,6 +154,12 @@ export async function PATCH(request) {
     }
 
     const settings = await updateSettings(body);
+
+    // Completing the forced change replaces the password-change grant with a real
+    // dashboard session, otherwise the redirect to /dashboard bounces back to login.
+    if (usedPasswordChangeGrant && body.password) {
+      await setDashboardAuthCookie(cookieStore, request);
+    }
 
     // Apply outbound proxy settings immediately (no restart required)
     if (
