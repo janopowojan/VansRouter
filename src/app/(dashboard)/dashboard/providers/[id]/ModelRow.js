@@ -1,6 +1,6 @@
 import { CapacityBadges } from "@/shared/components";
 
-export default function ModelRow({ model, fullModel, alias, copied, onCopy, testStatus, isCustom, isFree, onDeleteAlias, onTest, isTesting, onDisable, caps, selected, onToggleSelect }) {
+export default function ModelRow({ model, fullModel, alias, copied, onCopy, testStatus, isCustom, isFree, onDeleteAlias, onTest, isTesting, onDisable, onEdit, caps, selected, onToggleSelect }) {
   const borderColor = testStatus === "ok"
     ? "border-green-500/40"
     : testStatus === "error"
@@ -68,6 +68,20 @@ export default function ModelRow({ model, fullModel, alias, copied, onCopy, test
               {copied === `model-${model.id}` ? "Copied!" : "Copy"}
             </span>
           </div>
+          {onEdit && (
+            <div className="relative shrink-0 group/btn">
+              <button
+                onClick={onEdit}
+                className="rounded p-0.5 text-text-muted transition-opacity hover:bg-sidebar hover:text-primary"
+                title="Edit model capabilities"
+              >
+                <span className="material-symbols-outlined text-base">edit</span>
+              </button>
+              <span className="pointer-events-none absolute mt-1 top-5 left-1/2 -translate-x-1/2 text-[10px] text-text-muted whitespace-nowrap opacity-0 group-hover/btn:opacity-100 transition-opacity">
+                Edit
+              </span>
+            </div>
+          )}
           {isCustom ? (
             <button
               onClick={onDeleteAlias}

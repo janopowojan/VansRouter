@@ -1,6 +1,7 @@
 import { getAdapter } from "../driver.js";
 import { parseJson, stringifyJson } from "../helpers/jsonCol.js";
 import { makeKv } from "../helpers/kvStore.js";
+import { invalidateUserModelCaps } from "../../userModelCaps.js";
 
 const aliasKv = makeKv("modelAliases");
 const customKv = makeKv("customModels");
@@ -33,7 +34,14 @@ export async function getCustomModels() {
 // Re-adding an existing model updates caps/name/transport without resetting omitted fields.
 // (Upstream's version of this is what carries the model-level `transport` marker the
 // Live-STT dispatch reads; our previous check-then-insert skipped re-adds entirely.)
-export async function addCustomModel({ providerAlias, id, type = "llm", name, caps, transport, upstreamModelId }) {
+// `capsOverride` is the model editor's sparse override (only the fields the
+// user set; {} = all Auto = clear). It is stored alongside the legacy `caps`
+// and never merged with it: the runtime and /api/models read capsOverride
+// only, so an old add-flow row ({vision, reasoning} defaults) can never
+// turn a detected capability off by accident. Both paths invalidate the
+// user-caps cache — an edit to an existing row must be visible on the next
+// request, not after the TTL.
+export async function addCustomModel({ providerAlias, id, type = "llm", name, caps, capsOverride, transport, upstreamModelId }) {
   const k = customKey(providerAlias, id, type);
   const db = await getAdapter();
   const cleanUpstream = typeof upstreamModelId === "string" && upstreamModelId.trim()
@@ -48,6 +56,7 @@ export async function addCustomModel({ providerAlias, id, type = "llm", name, ca
         ...prev,
         ...(name ? { name } : {}),
         ...(caps ? { caps } : {}),
+        ...(capsOverride !== undefined ? { capsOverride } : {}),
         ...(transport ? { transport } : {}),
         ...(cleanUpstream ? { upstreamModelId: cleanUpstream } : {}),
       };
@@ -60,12 +69,14 @@ export async function addCustomModel({ providerAlias, id, type = "llm", name, ca
       type,
       name: name || id,
       ...(caps ? { caps } : {}),
+      ...(capsOverride !== undefined ? { capsOverride } : {}),
       ...(transport ? { transport } : {}),
       ...(cleanUpstream ? { upstreamModelId: cleanUpstream } : {}),
     });
     db.run(`INSERT INTO kv(scope, key, value) VALUES('customModels', ?, ?)`, [k, value]);
     added = true;
   });
+  invalidateUserModelCaps();
   return added;
 }
 
@@ -90,6 +101,7 @@ export async function addCustomModelsBulk(models = []) {
 
 export async function deleteCustomModel({ providerAlias, id, type = "llm" }) {
   await customKv.remove(customKey(providerAlias, id, type));
+  invalidateUserModelCaps();
 }
 
 // mitmAlias: key=toolName, value=mappings object

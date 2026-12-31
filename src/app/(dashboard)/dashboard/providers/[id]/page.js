@@ -70,6 +70,8 @@ export default function ProviderDetailPage() {
   const [modelsTestError, setModelsTestError] = useState("");
   const [testingModelIds, setTestingModelIds] = useState(() => new Set());
   const [showAddCustomModel, setShowAddCustomModel] = useState(false);
+  // { id, name, capsOverride } — capsOverride is the stored sparse override.
+  const [editingModel, setEditingModel] = useState(null);
   const [selectedConnectionIds, setSelectedConnectionIds] = useState([]);
   const [connectionPage, setConnectionPage] = useState(1);
   const [bulkProxyPoolId, setBulkProxyPoolId] = useState("__none__");
@@ -640,12 +642,14 @@ export default function ProviderDetailPage() {
 
   // `transport` pins a realtime STT dispatch marker (shared whitelist
   // STT_TRANSPORT_META); the API only honours it on type "stt" records.
-  const handleAddCustomModel = async (modelId, type = "llm", providerAliasOverride = providerStorageAlias, caps, transport) => {
+  // `capsOverride` is the model editor's sparse override (only fields the
+  // user set); it rides along on the same POST as the legacy `caps`.
+  const handleAddCustomModel = async (modelId, type = "llm", providerAliasOverride = providerStorageAlias, caps, transport, capsOverride) => {
     try {
       const res = await fetch("/api/models/custom", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ providerAlias: providerAliasOverride, id: modelId, type, ...(caps ? { caps } : {}), ...(transport ? { transport } : {}) }),
+        body: JSON.stringify({ providerAlias: providerAliasOverride, id: modelId, type, ...(caps ? { caps } : {}), ...(capsOverride !== undefined ? { capsOverride } : {}), ...(transport ? { transport } : {}) }),
       });
       if (res.ok) {
         await fetchCustomModels();
@@ -657,6 +661,37 @@ export default function ProviderDetailPage() {
     } catch (error) {
       console.log("Error adding custom model:", error);
     }
+  };
+
+  // Model editor save: PATCH the sparse override. Upsert on the server, so
+  // editing a detected (registry) model creates its override row — the
+  // model itself stays in the registry, only its capabilities change.
+  const handleEditCustomModel = async ({ modelId, capsOverride }) => {
+    try {
+      const res = await fetch("/api/models/custom", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ providerAlias: providerStorageAlias, id: modelId, type: "llm", capsOverride }),
+      });
+      if (res.ok) {
+        await fetchCustomModels();
+        if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("customModelChanged"));
+      } else {
+        const data = await res.json();
+        setNoticeState({ title: translate("Error"), message: data.error || "Failed to update model", variant: "error" });
+      }
+    } catch (error) {
+      console.log("Error updating custom model:", error);
+      setNoticeState({ title: translate("Error"), message: "Failed: updating custom model", variant: "error" });
+    }
+  };
+
+  // Open the shared add/edit modal for a model row. The stored override (if
+  // any) pre-fills the form; a detected model with no row yet starts all-Auto.
+  const openModelEditor = (modelId) => {
+    const row = customModels.find((m) => m.id === modelId && m.providerAlias === providerStorageAlias);
+    setEditingModel({ id: modelId, name: row?.name || modelId, capsOverride: row?.capsOverride || null, type: "llm" });
+    setShowAddCustomModel(true);
   };
 
   const handleDeleteCustomModel = async (modelId, type = "llm", providerAliasOverride = providerStorageAlias) => {
@@ -1440,6 +1475,7 @@ export default function ProviderDetailPage() {
             onTest={connections.length > 0 || isFreeNoAuth ? () => handleTestModel(model.id) : undefined}
             isTesting={testingModelIds.has(model.id)}
             isCustom
+            onEdit={() => openModelEditor(model.id)}
             isFree={false}
             caps={getCaps(`${providerId}/${model.id}`)}
             thinkingSuffix={resolveThinkingSuffix(model.id)}
@@ -1468,6 +1504,7 @@ export default function ProviderDetailPage() {
               onTest={connections.length > 0 || isFreeNoAuth ? () => handleTestModel(model.id) : undefined}
               isTesting={testingModelIds.has(model.id)}
               isFree={model.isFree}
+              onEdit={() => openModelEditor(model.id)}
               onDisable={() => handleDisableModel(model.id)}
               caps={getCaps(`${providerId}/${model.id}`)}
               thinkingSuffix={resolveThinkingSuffix(model.id)}
@@ -1477,7 +1514,7 @@ export default function ProviderDetailPage() {
 
         {/* Add model button — inline, same style as model chips */}
         <button
-          onClick={() => setShowAddCustomModel(true)}
+          onClick={() => { setEditingModel(null); setShowAddCustomModel(true); }}
           className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-dashed border-primary/40 px-3 py-2 text-xs text-primary transition-colors hover:border-primary hover:bg-primary/5 sm:w-auto"
         >
           <span className="material-symbols-outlined text-sm">add</span>
@@ -2161,13 +2198,19 @@ export default function ProviderDetailPage() {
           isOpen={showAddCustomModel}
           providerAlias={providerStorageAlias}
           providerDisplayAlias={providerDisplayAlias}
-          onSave={async (modelId, caps, transport) => {
-            // caps.stt is a UI-only flag; the API accepts transports only on
-            // type "stt" records, so the save derives the type from it.
-            await handleAddCustomModel(modelId, caps?.stt ? "stt" : "llm", providerStorageAlias, caps, transport);
+          initialModel={editingModel}
+          detectedCaps={editingModel ? getCaps(`${providerId}/${editingModel.id}`) : null}
+          onSave={async ({ modelId, capsOverride, legacyCaps, type, transport }) => {
+            await handleAddCustomModel(modelId, type, providerStorageAlias, legacyCaps, transport, capsOverride);
             setShowAddCustomModel(false);
+            setEditingModel(null);
           }}
-          onClose={() => setShowAddCustomModel(false)}
+          onSaveEdit={async ({ modelId, capsOverride }) => {
+            await handleEditCustomModel({ modelId, capsOverride });
+            setShowAddCustomModel(false);
+            setEditingModel(null);
+          }}
+          onClose={() => { setShowAddCustomModel(false); setEditingModel(null); }}
         />
       )}
 

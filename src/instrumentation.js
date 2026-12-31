@@ -20,6 +20,11 @@ export async function register() {
     const { installCustomCapsSource } = await import("open-sse/providers/customCapsOverride.js");
     await installCustomCapsSource();
 
+    // Server-only: lets capabilities.js read the user's per-model overrides
+    // (model editor) without pulling the DB into the browser bundle.
+    const { installUserCapsSource } = await import("@/lib/userModelCaps.js");
+    await installUserCapsSource();
+
     // Server-only: live CodeBuddy model metadata from /v3/config overlays the
     // static capabilities/levels tables; restored when its catalog loads.
     const { installCodeBuddyMetadataSource } =

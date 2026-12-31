@@ -1989,7 +1989,46 @@ function isCommandCodeTextOnly(model) {
   return false;
 }
 
-export function getCapabilitiesForModel(provider, model, catalogProvider = provider) {
+// User model overrides — same install pattern as the catalog source: the
+// server pushes a reader in (src/lib/userModelCaps.js, which reads the
+// customModels kv), this module stays free of node:fs / DB imports because
+// the dashboard bundles it into the browser too. The slot lives on
+// globalThis for the same per-chunk module-state reason as the catalog one.
+let userCapsSource = null;
+
+/**
+ * Install the user-override reader (server only).
+ * @param {{ getOverride: (provider: string, model: string) => object|null } | null} source
+ */
+export function setUserCapsSource(source) {
+  userCapsSource = source;
+  if (typeof globalThis !== "undefined") globalThis.__9rUserCapsSource = source;
+}
+
+function getUserCapsSource() {
+  if (typeof globalThis === "undefined") return userCapsSource;
+  return globalThis.__9rUserCapsSource || null;
+}
+
+// Sparse user override, applied last over a resolved result: only the fields
+// the user actually set win (an absent key keeps the detected value), so an
+// override can turn vision on for a pattern-missed model without touching
+// the reasoning / thinking fields detection got right. Fail-open: a reader
+// that throws leaves detection untouched.
+function applyUserCapsOverride(resolved, provider, model) {
+  const source = getUserCapsSource();
+  if (!source) return resolved;
+  let override = null;
+  try {
+    override = source.getOverride(provider, model);
+  } catch {
+    return resolved;
+  }
+  if (!override || typeof override !== "object") return resolved;
+  return { ...resolved, ...override };
+}
+
+function resolveBaseCapabilities(provider, model, catalogProvider = provider) {
   if (!model) return { ...DEFAULT_CAPABILITIES };
 
   // Canonical exact lookup strips vendor prefix: "anthropic/claude-opus-4.7" -> "claude-opus-4.7".
@@ -2080,6 +2119,14 @@ export function getCapabilitiesForModel(provider, model, catalogProvider = provi
 
   // 4. Floor
   return refine(null, catalogProvider, model, provider);
+}
+
+// Resolved capabilities with user per-model overrides (model editor) applied
+// last — this is what makes an override reach real requests: chatCore calls
+// this function directly, so a vision:true override here is what stops the
+// image strip, and contextWindow/maxOutput overrides are what clients see.
+export function getCapabilitiesForModel(provider, model, catalogProvider = provider) {
+  return applyUserCapsOverride(resolveBaseCapabilities(provider, model, catalogProvider), provider, model);
 }
 
 // Gemini 4 (Hydrogen/Carbon/Argon) merged user turns must keep functionResponse as the last part.
