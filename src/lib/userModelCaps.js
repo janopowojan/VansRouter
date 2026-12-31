@@ -14,9 +14,9 @@
 // a corrupt row or a load error just means "no override", i.e. detection.
 
 import { makeKv } from "./db/helpers/kvStore.js";
-import { ALIAS_TO_ID } from "@/shared/constants/providers.js";
-import { sanitizeModelCapsOverride } from "@/shared/constants/models.js";
-import { setUserCapsSource } from "open-sse/providers/capabilities.js";
+import { ALIAS_TO_ID } from "../shared/constants/providers.js";
+import { sanitizeModelCapsOverride } from "../shared/constants/models.js";
+import { setUserCapsSource } from "../../open-sse/providers/capabilities.js";
 
 const customKv = makeKv("customModels");
 
