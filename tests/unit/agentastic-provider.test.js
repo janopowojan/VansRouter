@@ -20,7 +20,16 @@ describe("agentastic (OAuth free) provider — ported from ZamRouter v0.8.5", ()
   it("alias is agt (ag stays Antigravity's in this fork) and priority is free", () => {
     expect(agentastic.alias).toBe("agt");
     // PROVIDER_MODELS is keyed by alias: agt must not overwrite antigravity's ag models.
-    expect(getProviderModels("agt").map((m) => m.id)).toEqual(["particle", "code-free", "free"]);
+    expect(getProviderModels("agt").map((m) => m.id)).toEqual([
+      "particle",
+      "code-free",
+      "free",
+      "fast",
+      "flash-lite",
+      "muse-ember",
+      "gpt-luna",
+      "mistral-flash",
+    ]);
     expect(getProviderModels("ag").length).toBeGreaterThan(0);
     expect(PROVIDER_MODELS.agt).toBeTruthy();
     expect(registry.filter((p) => p.priority === agentastic.priority)).toHaveLength(1);
@@ -36,5 +45,10 @@ describe("agentastic (OAuth free) provider — ported from ZamRouter v0.8.5", ()
     expect(getModelUpstreamId("agt", "particle")).toBe("agentastic:particle");
     expect(getModelUpstreamId("agt", "code-free")).toBe("agentastic:code-free");
     expect(getModelUpstreamId("agt", "free")).toBe("agentastic:free");
+    expect(getModelUpstreamId("agt", "fast")).toBe("agentastic:fast");
+    expect(getModelUpstreamId("agt", "flash-lite")).toBe("agentastic:flash-lite");
+    expect(getModelUpstreamId("agt", "muse-ember")).toBe("agentastic:muse-ember");
+    expect(getModelUpstreamId("agt", "gpt-luna")).toBe("agentastic:gpt-luna");
+    expect(getModelUpstreamId("agt", "mistral-flash")).toBe("agentastic:mistral-flash");
   });
 });
