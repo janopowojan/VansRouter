@@ -42,7 +42,15 @@ const debugItems = [
   { href: "/dashboard/translator", label: "Translator", icon: "translate" },
 ];
 
-function NavSection({ label, collapsed = false, onToggle, children }) {
+function NavSection({ label, collapsed = false, onToggle, children, rail = false }) {
+  if (rail) {
+    return (
+      <div className="pt-3 first:pt-0">
+        <div className="mx-2 mb-2 h-px bg-border" />
+        {children}
+      </div>
+    );
+  }
   return (
     <div className="pt-5 first:pt-0">
       <button
@@ -69,36 +77,39 @@ function NavSection({ label, collapsed = false, onToggle, children }) {
   );
 }
 
-function NavLink({ item, active, onClose, indent = false }) {
+function NavLink({ item, active, onClose, indent = false, rail = false }) {
   return (
     <Link
       href={item.href}
       prefetch={false}
       onClick={onClose}
+      title={rail ? item.label : undefined}
+      aria-label={item.label}
       className={cn(
-        "m3-state flex items-center gap-3 rounded-m3-full h-10 transition-colors",
-        indent ? "pl-8 pr-3" : "px-3",
+        "flex items-center gap-3 rounded-lg h-10 transition-colors border",
+        rail ? "justify-center px-0" : indent ? "pl-8 pr-3" : "px-2",
         active
-          ? "bg-m3-secondary-container text-m3-on-secondary-container"
-          : "text-text-muted hover:text-text-main"
+          ? "bg-m3-surface-container-highest text-text-main border-m3-outline-variant"
+          : "text-text-muted hover:text-text-main hover:bg-m3-surface-container-low border-transparent"
       )}
     >
       {!indent && (
         <span
           className={cn(
             "material-symbols-outlined text-[18px]",
-            active && "fill-1"
+            rail && "mx-auto",
+            active ? "text-m3-primary" : "text-text-subtle"
           )}
         >
           {item.icon}
         </span>
       )}
-      <span className="text-[13px] font-medium truncate">{item.label}</span>
+      {!rail && <span className="text-[13px] font-medium truncate">{item.label}</span>}
     </Link>
   );
 }
 
-export default function Sidebar({ onClose }) {
+export default function Sidebar({ onClose, collapsed = false }) {
   const pathname = usePathname();
   const [mediaOpen, setMediaOpen] = useState(false);
   const [showChangelogModal, setShowChangelogModal] = useState(false);
@@ -189,28 +200,30 @@ export default function Sidebar({ onClose }) {
 
   return (
     <>
-      <aside className="flex w-72 flex-col border-r border-border-subtle bg-vibrancy backdrop-blur-xl transition-colors duration-300 h-full">
-        {/* Traffic lights */}
-        <div className="flex items-center gap-2 px-6 pt-5 pb-2">
-          <div className="w-3 h-3 rounded-full bg-[#FF5F56]" />
-          <div className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
-          <div className="w-3 h-3 rounded-full bg-[#27C93F]" />
-        </div>
-
+      <aside
+        className={cn(
+          "flex flex-col border-r border-border bg-m3-surface-container-low h-full transition-[width] duration-200 ease-in-out",
+          collapsed ? "w-16 shrink-0" : "w-56 shrink-0"
+        )}
+      >
         {/* Logo */}
-        <div className="px-6 py-4 flex flex-col gap-2">
-          <Link href="/dashboard" prefetch={false} className="flex items-center gap-3">
-            <div className="flex items-center justify-center size-9 rounded-[10px] bg-gradient-to-br from-brand-500 to-brand-700 shadow-[var(--shadow-warm)]">
-              <span className="material-symbols-outlined text-white text-[20px]">hub</span>
+        <div className={cn("flex flex-col gap-2", collapsed ? "px-2 py-3 items-center" : "px-4 py-3")}>
+          <Link href="/dashboard" prefetch={false} className={cn("flex items-center gap-2.5", collapsed && "justify-center")} title={APP_CONFIG.name}>
+            <div className="flex items-center justify-center size-8 rounded-lg bg-m3-primary shrink-0">
+              <span className="material-symbols-outlined text-white text-[18px]">hub</span>
             </div>
-            <div className="flex flex-col">
-              <h1 className="text-lg font-semibold tracking-tight text-text-main">
-                {APP_CONFIG.name}
-              </h1>
-              <span className="text-xs text-text-muted">v{APP_CONFIG.version}</span>
-            </div>
+            {!collapsed && (
+              <div className="flex flex-col min-w-0">
+                <h1 className="text-sm font-semibold tracking-tight text-text-main truncate">
+                  {APP_CONFIG.name}
+                </h1>
+                <span className="text-[10px] font-mono text-text-muted leading-none">
+                  v{APP_CONFIG.version}
+                </span>
+              </div>
+            )}
           </Link>
-          {updateInfo && (
+          {updateInfo && !collapsed && (
             <div className="flex flex-col gap-1.5 rounded p-1 -m-1">
               <span className="text-xs font-semibold text-green-600 dark:text-amber-500">
                 ↑ New version available: v{updateInfo.latestVersion}
@@ -247,37 +260,47 @@ export default function Sidebar({ onClose }) {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 px-4 py-2 overflow-y-auto custom-scrollbar">
-          <NavSection label="General">
+        <nav className={cn("flex-1 py-2 overflow-y-auto custom-scrollbar", collapsed ? "px-2 space-y-1" : "px-3")}>
+          <NavSection label="General" rail={collapsed}>
             {generalItems.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
+              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} rail={collapsed} />
             ))}
           </NavSection>
 
-          <NavSection label="Advanced features" collapsed={!advancedOpen} onToggle={() => setAdvancedOpen((v) => !v)}>
+          <NavSection label="Advanced features" collapsed={!advancedOpen} onToggle={() => setAdvancedOpen((v) => !v)} rail={collapsed}>
             {advancedItems.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
+              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} rail={collapsed} />
             ))}
           </NavSection>
 
-          <NavSection label="System" collapsed={!systemOpen} onToggle={() => setSystemOpen((v) => !v)}>
+          <NavSection label="System" collapsed={!systemOpen} onToggle={() => setSystemOpen((v) => !v)} rail={collapsed}>
             {/* Media Providers accordion */}
-            <button
-              onClick={() => setMediaOpen((v) => !v)}
-              className={cn(
-                "m3-state w-full flex items-center gap-3 px-3 h-10 rounded-m3-full transition-colors",
-                pathname.startsWith("/dashboard/media-providers")
-                  ? "bg-m3-secondary-container text-m3-on-secondary-container"
-                  : "text-text-muted hover:text-text-main"
-              )}
-            >
-              <span className="material-symbols-outlined text-[18px]">perm_media</span>
-              <span className="text-[13px] font-medium flex-1 text-left">Media Providers</span>
-              <span className="material-symbols-outlined text-[16px] transition-transform" style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
-                expand_more
-              </span>
-            </button>
-            {mediaOpen && (
+            {!collapsed && (
+              <button
+                onClick={() => setMediaOpen((v) => !v)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-2 h-10 rounded-lg transition-colors border",
+                  pathname.startsWith("/dashboard/media-providers")
+                    ? "bg-m3-surface-container-highest text-text-main border-m3-outline-variant"
+                    : "text-text-muted hover:text-text-main hover:bg-m3-surface-container-low border-transparent"
+                )}
+              >
+                <span className="material-symbols-outlined text-[18px]">perm_media</span>
+                <span className="text-[13px] font-medium flex-1 text-left">Media Providers</span>
+                <span className="material-symbols-outlined text-[16px] transition-transform" style={{ transform: mediaOpen ? "rotate(180deg)" : "rotate(0deg)" }}>
+                  expand_more
+                </span>
+              </button>
+            )}
+            {collapsed && (
+              <NavLink
+                item={{ href: "/dashboard/media-providers/embedding", label: "Media Providers", icon: "perm_media" }}
+                active={pathname.startsWith("/dashboard/media-providers")}
+                onClose={onClose}
+                rail
+              />
+            )}
+            {mediaOpen && !collapsed && (
               <div className="space-y-0.5">
                 {MEDIA_PROVIDER_KINDS.filter((k) => VISIBLE_MEDIA_KINDS.includes(k.id)).map((kind) => (
                   <NavLink
@@ -298,57 +321,49 @@ export default function Sidebar({ onClose }) {
             )}
 
             {systemItems.map((item) => (
-              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
+              <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} rail={collapsed} />
             ))}
 
             {debugItems.map((item) => (
               (item.href !== "/dashboard/translator" || enableTranslator) && (
-                <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} />
+                <NavLink key={item.href} item={item} active={isActive(item.href)} onClose={onClose} rail={collapsed} />
               )
             ))}
           </NavSection>
         </nav>
 
         {/* Status card + settings */}
-        <div className="px-4 pb-4 pt-2 space-y-2">
-          <Link
-            href="/dashboard/profile"
-            prefetch={false}
-            onClick={onClose}
-            className={cn(
-              "m3-state flex items-center gap-3 px-3 h-10 rounded-m3-full transition-colors",
-              isActive("/dashboard/profile")
-                ? "bg-m3-secondary-container text-m3-on-secondary-container"
-                : "text-text-muted hover:text-text-main"
-            )}
-          >
-            <span className={cn("material-symbols-outlined text-[18px]", isActive("/dashboard/profile") && "fill-1")}>
-              settings
-            </span>
-            <span className="text-[13px] font-medium">Settings</span>
-          </Link>
+        <div className={cn("pb-3 pt-2 space-y-1 border-t border-border", collapsed ? "px-2" : "px-3")}>
+          <NavLink
+            item={{ href: "/dashboard/profile", label: "Settings", icon: "settings" }}
+            active={isActive("/dashboard/profile")}
+            onClose={onClose}
+            rail={collapsed}
+          />
 
-          <Link
-            href="/dashboard/providers"
-            prefetch={false}
-            onClick={onClose}
-            className="flex items-center justify-between gap-3 rounded-m3-lg bg-m3-surface-container px-4 py-3"
-          >
-            <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-text-muted">Providers</p>
-              <p className="text-[13px] font-semibold text-text-main">
-                {providerStatus
-                  ? `${providerStatus.active} / ${providerStatus.total} active`
-                  : "—"}
-              </p>
-            </div>
-            <span
-              className={cn(
-                "size-3 rounded-full shrink-0",
-                providerStatus && providerStatus.active > 0 ? "bg-m3-primary" : "bg-m3-outline-variant"
-              )}
-            />
-          </Link>
+          {!collapsed && (
+            <Link
+              href="/dashboard/providers"
+              prefetch={false}
+              onClick={onClose}
+              className="flex items-center justify-between gap-3 rounded-lg bg-m3-surface-container px-3 py-2.5 border border-border"
+            >
+              <div className="min-w-0">
+                <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-text-muted">Providers</p>
+                <p className="text-[13px] font-semibold text-text-main">
+                  {providerStatus
+                    ? `${providerStatus.active} / ${providerStatus.total} active`
+                    : "—"}
+                </p>
+              </div>
+              <span
+                className={cn(
+                  "size-2.5 rounded-full shrink-0",
+                  providerStatus && providerStatus.active > 0 ? "bg-emerald-500" : "bg-m3-outline-variant"
+                )}
+              />
+            </Link>
+          )}
         </div>
 
 

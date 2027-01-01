@@ -200,7 +200,7 @@ const getPageInfo = (pathname) => {
   return { title: "", description: "", breadcrumbs: [] };
 };
 
-export default function Header({ onMenuClick, showMenuButton = true }) {
+export default function Header({ onMenuClick, showMenuButton = true, onToggleSidebar, sidebarCollapsed = false }) {
   const pathname = usePathname();
   const [displayName, setDisplayName] = useState("");
   const [loginMethod, setLoginMethod] = useState("");
@@ -261,6 +261,19 @@ export default function Header({ onMenuClick, showMenuButton = true }) {
           </button>
         )}
       </div>
+
+      {/* Desktop sidebar collapse toggle */}
+      {onToggleSidebar && (
+        <button
+          type="button"
+          onClick={onToggleSidebar}
+          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          aria-expanded={!sidebarCollapsed}
+          className="hidden lg:flex items-center justify-center size-9 rounded-lg border border-transparent text-text-muted hover:text-text-main hover:bg-m3-surface-container-high hover:border-border transition-colors shrink-0"
+        >
+          <span className="material-symbols-outlined text-[20px]">view_sidebar</span>
+        </button>
+      )}
 
       {/* Page title with breadcrumbs */}
       <div className="flex flex-col min-w-0 flex-1">
